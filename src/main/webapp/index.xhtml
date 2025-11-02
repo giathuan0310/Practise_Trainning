@@ -1,0 +1,107 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:co="http://java.sun.com/jsf/composite/com"><h:head>
+    <title>Hệ thống Quản lý Người dùng</title>
+    <style type="text/css">
+        .main-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            background: #ffffff; /* Hoặc dùng var(--surface-card) nếu bạn đã cấu hình theme */
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <p:growl id="messages" showDetail="true" life="5000"/>
+
+    <div class="main-container">
+
+        <h:form>
+            <p:panel header="HỆ THỐNG QUẢN LÝ NGƯỜI DÙNG" style="margin-bottom:20px;">
+            </p:panel>
+        </h:form>
+
+        <h:form id="listForm">
+            <h2>Danh Sách Người Dùng</h2>
+
+            <p:commandButton value="Thêm Người Dùng Mới" icon="pi pi-user-plus" type="button"
+                             onclick="PF('createDialog').show()" style="margin-bottom: 15px;"/>
+
+            <p:dataTable id="userListTable" var="user"
+                         value="#{userBean.lazyModel}"
+                         lazy="true"
+                         paginator="true" rows="2"
+                         selectionMode="single" selection="#{userBean.selectedUser}"
+                         rowKey="#{user.id}"
+                         emptyMessage="Không tìm thấy người dùng nào."
+                         widgetVar="usersTable" rowIndexVar="rowIndex"
+            >
+
+                <p:ajax event="rowSelect"
+                        listener="#{userBean.onRowSelect}"
+                        update=":updateUserForm:frm"
+                        oncomplete="PF('updateDialog').show()"/>
+
+                <p:column headerText="STT" style="width:5%">
+                    <h:outputText value="#{rowIndex + 1}"/>
+                </p:column>
+
+                <p:column headerText="ID" sortBy="#{user.id}" filterBy="#{user.id}" filterMatchMode="contains">
+                    <h:outputText value="#{user.id}"/>
+                </p:column>
+
+                <p:column headerText="Tên" sortBy="#{user.name}" filterBy="#{user.name}" filterMatchMode="contains">
+                    <h:outputText value="#{user.name}"/>
+                </p:column>
+
+                <p:column headerText="Ngày Sinh" sortBy="#{user.birthDay}">
+                    <h:outputText value="#{user.birthDay}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Cập nhật gần nhất" sortBy="#{user.updated}">
+                    <h:outputText value="#{user.updated}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="Xóa" style="width:8%; text-align: center;">
+                    <p:commandButton icon="pi pi-trash" title="Xóa" update=":messages :listForm:userListTable"
+                                     actionListener="#{userBean.deleteUser}">
+                        <f:setPropertyActionListener value="#{user}" target="#{userBean.selectedUser}"/>
+                        <p:confirm header="Xác nhận Xóa" message="Bạn có chắc muốn xóa user ID: #{user.id}?"
+                                   icon="pi pi-exclamation-triangle"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <co:userForm user="#{userBean.newUser}"
+                     saveAction="#{userBean.saveUser}"
+                     formHeader="Thêm Người Dùng Mới"
+                     updateTarget=":messages :listForm:userListTable"
+                     dialogWidgetVar="createDialog"/>
+
+        <co:userForm id="updateUserForm" user="#{userBean.selectedUser}"
+                     saveAction="#{userBean.updateUserDetail}"
+                     formHeader="Cập Nhật Chi Tiết User"
+                     updateTarget=":messages :listForm:userListTable"
+                     dialogWidgetVar="updateDialog"/>
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+            <p:commandButton value="Không" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+            <p:commandButton value="Có" type="button" styleClass="ui-confirmdialog-yes"/>
+        </p:confirmDialog>
+
+    </div>
+</h:body>
+</html>

@@ -1,0 +1,25 @@
+type User {
+    id: ID!
+    name: String!
+    birthDay: String
+    created: String
+    updated: String
+}
+
+input UserInput {
+    id: ID
+    name: String!
+    birthDay: String
+}
+
+type Query {
+    allUsers: [User!]!
+    user(id: ID!): User
+    usersByName(name: String!): [User!]!
+}
+
+type Mutation {
+    createUser(user: UserInput!): User!
+    changeUserName(id: ID!, newName: String!): Boolean!
+    deleteUser(id: ID!): Boolean!
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="http://java.sun.com/jsf/composite"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+
+<cc:interface>
+    <cc:attribute name="user" required="true" type="vn.longvan.tranning.spring.user.model.User"/>
+    <cc:attribute name="saveAction" required="true" method-signature="void action()"/>
+    <cc:attribute name="formHeader" required="true" type="java.lang.String"/>
+    <cc:attribute name="updateTarget" required="true" type="java.lang.String"/>
+    <cc:attribute name="dialogWidgetVar" required="true" type="java.lang.String"/>
+</cc:interface>
+
+<cc:implementation>
+    <p:dialog id="dlg"
+              header="#{cc.attrs.formHeader}"
+              widgetVar="#{cc.attrs.dialogWidgetVar}"
+              modal="true" showEffect="fade" hideEffect="fade" resizable="false"
+              dynamic="true" cache="false" appendTo="@(body)">
+        <h:form id="frm" styleClass="p-fluid">
+
+            <p:panelGrid columns="2" layout="grid"
+                         columnClasses="label-col,value-col"
+                         styleClass="ui-panelgrid-blank form-grid">
+
+                <p:outputLabel for="id" value="ID Người Dùng:"/>
+                <p:inputText id="id" value="#{cc.attrs.user.id}" label="ID"
+                             placeholder="Nhập ID duy nhất"
+                             disabled="#{cc.attrs.dialogWidgetVar eq 'updateDialog'}"
+                             styleClass="w-100"/>
+
+                <p:outputLabel for="name" value="Tên: *"/>
+                <p:inputText id="name" value="#{cc.attrs.user.name}" required="true" label="Tên"
+                             placeholder="Tên người dùng" styleClass="w-100"/>
+
+                <p:outputLabel for="dob" value="Ngày Sinh:"/>
+                <p:calendar id="dob" value="#{cc.attrs.user.birthDay}" pattern="dd/MM/yyyy"
+                            navigator="true" showIcon="true" styleClass="w-100"/>
+            </p:panelGrid>
+
+            <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-top:.75rem">
+                <p:commandButton type="button" value="Hủy" icon="pi pi-times"
+                                 onclick="PF('#{cc.attrs.dialogWidgetVar}').hide()"
+                                 styleClass="ui-button-secondary"/>
+                <p:commandButton value="#{cc.attrs.formHeader eq 'Thêm Người Dùng Mới' ? 'Thêm User' : 'Cập nhật'}"
+                                 icon="#{cc.attrs.formHeader eq 'Thêm Người Dùng Mới' ? 'pi pi-user-plus' : 'pi pi-pencil'}"
+                                 action="#{cc.attrs.saveAction}"
+                                 update="#{cc.attrs.updateTarget}"
+                                 oncomplete="if (!args.validationFailed) { PF('#{cc.attrs.dialogWidgetVar}').hide(); PF('usersTable').filter(); }"/>
+            </div>
+        </h:form>
+
+        <style>
+            .form-grid .label-col {
+                width: 140px;
+                white-space: nowrap;
+                vertical-align: middle
+            }
+
+            .form-grid .value-col {
+                width: 100%
+            }
+
+            .w-100 {
+                width: 100%
+            }
+        </style>
+
+    </p:dialog>
+</cc:implementation>
+</html>
